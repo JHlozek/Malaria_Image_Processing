@@ -1,0 +1,83 @@
+# =============================================================================
+# training_config.yaml  -  all the choices for Step 2 (model training)
+# =============================================================================
+# Edit this file, save it, then start a run with:
+#       ./submit_training.sh replicate_split      or      ./submit_training.sh well_split
+#
+# Rules: keep the layout (the indentation matters), lines starting with # are notes.
+# The "common" section is used by both kinds of run; each run type then adds its own.
+# =============================================================================
+
+common:
+  concentration: "10xIC50"     # folder name used in Step 1 (same as CONCENTRATION in config.sh)
+  channels: [0, 1, 2, 3]       # which microscope channels to feed the network
+  learning_rate: 0.0001
+  batch_size: 32
+  max_epochs: 100              # training stops earlier if the validation loss stops improving
+  reduce_lr_patience: 5        # epochs without improvement before the learning rate is cut
+  early_stop_patience: 10      # epochs without improvement before training stops
+  balance_seed: 42             # random seed for balancing the classes
+  split_seed: 43               # random seed for the train / validation / test split
+  save_model: true             # save the trained network (model.keras)
+  make_umap: true              # draw the UMAP plot at the end
+
+  # Every compound folder that may be used. The ORDER matters a little: it fixes
+  # the order the images are listed in (so the same seeds give the same split).
+  compounds: [DMSO, Chloroquine, O3, AZD0156, VE822, MMV048, Napthyridine, MLN0128, MMV084, ML10, SFK52, TCMDC]
+
+
+# -----------------------------------------------------------------------------
+# replicate_split  (was the notebook cross_validation_moa_labels)
+# All images of the chosen replicate(s), balanced, then split at random into
+# train 80% / validation 4% / test 16%.
+# -----------------------------------------------------------------------------
+replicate_split:
+  train_replicates: [5]        # replicate NUMBERS, as in the folder names (5 means rep5)
+  z_slices: [0, 1, 2]
+  holdout_fraction: 0.2        # share of images kept out of training (= validation + test)
+  val_share_of_holdout: 0.2    # share of that holdout used for validation; the rest is the test set
+
+  # Which MoA number each compound belongs to. Numbers must run 0, 1, 2 ... with no gaps.
+  # A compound that is NOT listed here is simply left out. To leave one out, put a # in front of its line.
+  moa_labels:
+    DMSO: 0
+    #Chloroquine: 1
+    O3: 1
+    AZD0156: 2
+    #VE822: 2
+    MMV048: 2
+    Napthyridine: 2
+    MMV084: 3
+    #ML10: 3
+    MLN0128: 2
+    #SFK52: 4
+    TCMDC: 4
+
+
+# -----------------------------------------------------------------------------
+# well_split  (was the notebook cross_validation_well_split)
+# One replicate. For every compound one well is held out. The network trains on
+# the other wells and is tested on the held-out well, to check that it works on
+# wells it has never seen.
+# -----------------------------------------------------------------------------
+well_split:
+  replicate: 5                 # replicate NUMBER (5 means rep5)
+  z_slices: [1]
+  heldout_well_index: 3        # which well of each compound is held out: 0 = first, 1 = second ...
+                               # (wells are put in order, e.g. B2, B3, B4, B5 -> 3 means B5)
+  heldout_test_fraction: 0.2   # share of the held-out wells used as the test set; the remaining
+                               # 80% is used as validation data during training
+
+  moa_labels:                  # every compound in "compounds" needs a number here
+    DMSO: 0
+    Chloroquine: 1
+    O3: 1
+    AZD0156: 2
+    VE822: 2
+    MMV048: 2
+    Napthyridine: 2
+    MLN0128: 2
+    MMV084: 3
+    ML10: 3
+    SFK52: 4
+    TCMDC: 4

@@ -1,0 +1,26 @@
+# Conda environment for STEP 2 (model training). Large - takes a while to install.
+# Install with:  conda env create -p "$ENV_DIR/malaria-training" -f environment_training.yaml
+# (Based on the original dl-image-keras environment. Add "jupyter" below if you
+#  want to explore things in notebooks on a laptop.)
+name: malaria-training
+channels:
+  - defaults
+  - nvidia
+dependencies:
+  - python==3.11
+  - cudatoolkit
+  - cudnn
+  - numpy==1.26.4
+  - scikit-image
+  - scikit-learn
+  - pandas
+  - scipy
+  - seaborn
+  - matplotlib
+  - tqdm
+  - pyyaml
+  - pip
+  - pip:
+    - tensorflow==2.14.0
+    - keras==2.14.0
+    - umap-learn        # for the UMAP plot at the end of training

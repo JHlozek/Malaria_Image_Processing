@@ -1,0 +1,18 @@
+# Conda environment for STEP 1 (preprocessing). Small and quick to install.
+# Install with:  conda env create -p "$ENV_DIR/malaria-preprocessing" -f environment_preprocessing.yaml
+name: malaria-preprocessing
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - numpy=1.26.4
+  - pandas
+  - scipy
+  - scikit-image
+  - matplotlib
+  - pillow
+  - tqdm
+  - pip
+  - pip:
+    - aicspylibczi      # reads Zeiss .czi microscope files
